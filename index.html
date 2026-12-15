@@ -210,7 +210,8 @@
     transition: all 0.14s ease;
   }
 
-  .sw-btn.home {
+  .sw-btn.home,
+  .sw-btn.refresh {
     padding: 8px 10px;
     background: #fff;
   }
@@ -300,6 +301,7 @@
         <button type="button" class="sw-btn home" id="goHomeBtn" aria-label="두 앱 선택 화면">🏠 홈</button>
         <button type="button" class="sw-btn tab peach" id="switchPeachBtn">🎀 피치소다</button>
         <button type="button" class="sw-btn tab money" id="switchMoneyBtn">🫧 머니버블</button>
+        <button type="button" class="sw-btn refresh" id="refreshAppBtn" aria-label="새로고침">🔄</button>
       </div>
     </section>
   </div>
@@ -315,15 +317,17 @@
       const switchPeachBtn = document.getElementById("switchPeachBtn");
       const switchMoneyBtn = document.getElementById("switchMoneyBtn");
 
-      const SESSION_KEY = "pb_session_view";
+      const SESSION_KEY = "pb_active_view";
       let peachLoaded = false;
       let moneyLoaded = false;
+      let currentView = "home";
 
       function openApp(which) {
+        currentView = which;
         if (which === "home") {
           workspaceView.classList.add("hidden");
           launcherView.classList.remove("hidden");
-          try { sessionStorage.setItem(SESSION_KEY, "home"); } catch (e) {}
+          try { localStorage.setItem(SESSION_KEY, "home"); } catch (e) {}
           return;
         }
         launcherView.classList.add("hidden");
@@ -348,7 +352,7 @@
           switchMoneyBtn.classList.add("active");
           switchPeachBtn.classList.remove("active");
         }
-        try { sessionStorage.setItem(SESSION_KEY, which); } catch (e) {}
+        try { localStorage.setItem(SESSION_KEY, which); } catch (e) {}
       }
 
       document.getElementById("openPeachBtn").onclick = function () { openApp("peach"); };
@@ -356,9 +360,23 @@
       switchPeachBtn.onclick = function () { openApp("peach"); };
       switchMoneyBtn.onclick = function () { openApp("money"); };
       document.getElementById("goHomeBtn").onclick = function () { openApp("home"); };
+      document.getElementById("refreshAppBtn").onclick = async function () {
+        try { localStorage.setItem(SESSION_KEY, currentView); } catch (e) {}
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function (r) { return r.update(); }));
+          }
+        } catch (e) {}
+        window.location.reload();
+      };
 
       try {
-        const last = sessionStorage.getItem(SESSION_KEY);
+        const last = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem("pb_session_view");
         if (last === "peach" || last === "money") openApp(last);
       } catch (e) {}
     })();
