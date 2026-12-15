@@ -173,7 +173,7 @@
     word-break: keep-all;
   }
 
-  /* 상단 전환 바 + 앱 뷰 */
+  /* 하단 전환 바 + 앱 뷰 */
   .workspace {
     flex: 1;
     display: flex;
@@ -188,10 +188,10 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: calc(30px + env(safe-area-inset-top, 0px)) 10px 8px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
     background: var(--bar-bg);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     flex-shrink: 0;
     z-index: 20;
   }
@@ -286,20 +286,20 @@
       </div>
 
       <div class="launcher-note">
-        하나에 들어가서도 맨 위 버튼으로<br>언제든 다른 앱으로 바로 바꿀 수 있어요!
+        하나에 들어가서도 맨 아래 버튼으로<br>언제든 다른 앱으로 바로 바꿀 수 있어요!
       </div>
     </main>
 
     <!-- 앱 실행 화면 -->
     <section class="workspace hidden" id="workspaceView">
+      <div class="frame-wrap">
+        <iframe class="app-frame" id="framePeach" title="피치소다"></iframe>
+        <iframe class="app-frame" id="frameMoney" title="머니버블"></iframe>
+      </div>
       <div class="switcher-bar">
         <button type="button" class="sw-btn home" id="goHomeBtn" aria-label="두 앱 선택 화면">🏠 홈</button>
         <button type="button" class="sw-btn tab peach" id="switchPeachBtn">🎀 피치소다</button>
         <button type="button" class="sw-btn tab money" id="switchMoneyBtn">🫧 머니버블</button>
-      </div>
-      <div class="frame-wrap">
-        <iframe class="app-frame" id="framePeach" title="피치소다"></iframe>
-        <iframe class="app-frame" id="frameMoney" title="머니버블"></iframe>
       </div>
     </section>
   </div>
