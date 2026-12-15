@@ -1,5 +1,5 @@
 /* 피치버블 service worker: network first, cache fallback (offline ready) */
-const CACHE_NAME = "peachbubble-v6";
+const CACHE_NAME = "peachbubble-v7";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
