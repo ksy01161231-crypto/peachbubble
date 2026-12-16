@@ -374,10 +374,6 @@
       switchMoneyBtn.onclick = function () { openApp("money"); };
       document.getElementById("goHomeBtn").onclick = function () { openApp("home"); };
       async function doHardRefresh() {
-        if (ptrBanner) {
-          ptrBanner.style.transform = "translateY(0%)";
-          ptrBanner.textContent = "🔄 새로고침 중...";
-        }
         try { localStorage.setItem(SESSION_KEY, currentView); } catch (e) {}
         try {
           if ("caches" in window) {
@@ -392,19 +388,10 @@
         window.location.reload();
       }
 
-      const ptrBanner = document.getElementById("ptrBanner");
-
       window.addEventListener("message", function (e) {
         const d = e.data;
         if (!d || typeof d.type !== "string") return;
-        if (d.type === "pb-ptr-move" && ptrBanner) {
-          const dy = Number(d.dy) || 0;
-          const pct = Math.min(1, Math.max(0, (dy - 16) / 44));
-          ptrBanner.style.transform = "translateY(" + Math.round((pct - 1) * 100) + "%)";
-          ptrBanner.textContent = dy >= 60 ? "✨ 놓으면 새로고침돼요!" : "🍑🫧 아래로 더 당기면 새로고침";
-        } else if (d.type === "pb-ptr-cancel" && ptrBanner) {
-          ptrBanner.style.transform = "translateY(-100%)";
-        } else if (d.type === "pb-ptr-trigger") {
+        if (d.type === "pb-ptr-trigger") {
           doHardRefresh();
         }
       });
@@ -428,21 +415,14 @@
           const dy = e.touches[0].clientY - startY;
           if (dy > 16 && launcherView.scrollTop <= 2) {
             ready = dy >= 60;
-            if (ptrBanner) {
-              const pct = Math.min(1, (dy - 16) / 44);
-              ptrBanner.style.transform = "translateY(" + Math.round((pct - 1) * 100) + "%)";
-              ptrBanner.textContent = ready ? "✨ 놓으면 새로고침돼요!" : "🍑🫧 아래로 더 당기면 새로고침";
-            }
           } else if (dy < -5) {
             pulling = false;
-            if (ptrBanner) ptrBanner.style.transform = "translateY(-100%)";
           }
         }, { passive: true });
         function finishLauncherPtr() {
           if (!pulling) return;
           pulling = false;
           if (ready) doHardRefresh();
-          else if (ptrBanner) ptrBanner.style.transform = "translateY(-100%)";
         }
         launcherView.addEventListener("touchend", finishLauncherPtr, { passive: true });
         launcherView.addEventListener("touchcancel", finishLauncherPtr, { passive: true });
