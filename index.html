@@ -55,6 +55,39 @@
   .launcher-head {
     text-align: center;
     margin-bottom: 4px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .launcher-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .bgm-slot {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* 앱 실행 화면 상단 머리줄 */
+  .ws-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px;
+    flex-shrink: 0;
+  }
+
+  .ws-head-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #242925;
+    white-space: nowrap;
   }
 
   .launcher-badge {
@@ -75,6 +108,7 @@
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #242925;
+    text-align: left;
   }
 
   .launcher-sub {
@@ -270,22 +304,25 @@
 </style>
 </head>
 <body>
-  <div class="bgm-fab-wrap">
-    <button type="button" class="bgm-fab" id="bgmFabBtn" aria-label="배경음 조절">🎚️</button>
-    <button type="button" class="bgm-fab" id="bgmPlayBtn" aria-label="배경음 재생/정지">▶️</button>
-    <div class="bgm-panel hidden" id="bgmPanel">
-      <input type="range" class="bgm-range" id="bgmVolRange" min="0" max="100" value="20" aria-label="배경음 크기" />
-      <span id="bgmVolTxt" style="min-width:30px; text-align:right;">20%</span>
-    </div>
-  </div>
-
   <div id="ptrBanner" class="ptr-banner">🍑🫧 아래로 더 당기면 새로고침</div>
   <div class="app-shell">
     <!-- 처음 진입 시 2개 선택 화면 -->
     <main class="launcher" id="launcherView">
       <div class="launcher-head">
         <div class="launcher-badge">나만의 통합 앱</div>
-        <h1 class="launcher-title">🍑🫧 피치버블</h1>
+        <div class="launcher-title-row">
+          <h1 class="launcher-title">🍑🫧 피치버블</h1>
+          <div class="bgm-slot" id="bgmSlotHome">
+            <div class="bgm-fab-wrap" id="bgmWrap">
+              <button type="button" class="bgm-fab" id="bgmFabBtn" aria-label="배경음 조절">🎚️</button>
+              <button type="button" class="bgm-fab" id="bgmPlayBtn" aria-label="배경음 재생/정지">▶️</button>
+              <div class="bgm-panel hidden" id="bgmPanel">
+                <input type="range" class="bgm-range" id="bgmVolRange" min="0" max="100" value="20" aria-label="배경음 크기" />
+                <span id="bgmVolTxt" style="min-width:30px; text-align:right;">20%</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <p class="launcher-sub">오늘 쓸 앱을 골라 주세요!</p>
       </div>
 
@@ -316,6 +353,10 @@
 
     <!-- 앱 실행 화면 -->
     <section class="workspace hidden" id="workspaceView">
+      <div class="ws-head">
+        <span class="ws-head-title">🍑🫧 피치버블</span>
+        <div class="bgm-slot" id="bgmSlotWs"></div>
+      </div>
       <div class="frame-wrap">
         <iframe class="app-frame" id="framePeach" title="피치소다"></iframe>
         <iframe class="app-frame" id="frameMoney" title="머니버블"></iframe>
@@ -338,6 +379,18 @@
       const frameMoney = document.getElementById("frameMoney");
       const switchPeachBtn = document.getElementById("switchPeachBtn");
       const switchMoneyBtn = document.getElementById("switchMoneyBtn");
+      const bgmWrap = document.getElementById("bgmWrap");
+      const bgmSlotHome = document.getElementById("bgmSlotHome");
+      const bgmSlotWs = document.getElementById("bgmSlotWs");
+
+      function placeBgm(view) {
+        if (!bgmWrap) return;
+        const slot = view === "home" ? bgmSlotHome : bgmSlotWs;
+        if (!slot || bgmWrap.parentElement === slot) return;
+        slot.appendChild(bgmWrap);
+        const p = document.getElementById("bgmPanel");
+        if (p) p.classList.add("hidden");
+      }
 
       const SESSION_KEY = "pb_active_view";
       let peachLoaded = false;
@@ -349,11 +402,13 @@
         if (which === "home") {
           workspaceView.classList.add("hidden");
           launcherView.classList.remove("hidden");
+          placeBgm("home");
           try { localStorage.setItem(SESSION_KEY, "home"); } catch (e) {}
           return;
         }
         launcherView.classList.add("hidden");
         workspaceView.classList.remove("hidden");
+        placeBgm(which);
 
         if (which === "peach") {
           if (!peachLoaded) {
@@ -449,21 +504,18 @@
   <style>
     .bgm-fab-wrap {
       position: relative;
-      z-index: 20;
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 2px;
+      z-index: 30;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      gap: 7px;
+      justify-content: flex-end;
+      gap: 6px;
       flex-direction: row-reverse;
-      box-sizing: border-box;
+      flex-shrink: 0;
+      margin-left: auto;
     }
     .bgm-fab {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1.5px solid rgba(255, 145, 190, 0.7);
       background: rgba(255, 255, 255, 0.9);
@@ -477,6 +529,11 @@
       cursor: pointer;
     }
     .bgm-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 31;
+      white-space: nowrap;
       display: flex;
       align-items: center;
       gap: 8px;
